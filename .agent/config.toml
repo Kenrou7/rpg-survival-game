@@ -1,6 +1,6 @@
 # Configuración del proyecto para kanbot.
 name = "rpg-survival-game"
-mode = "prod"
+mode = "prod-qa"
 hosting = "cloudflare"  # proyecto de Pages: rpg-survival-game (por defecto, el nombre)
 
 [trello]
@@ -10,12 +10,16 @@ board = "6b0b09110603d967805cf117"
 test = "pytest"
 build = "pygbag --build ."
 
-[review]
-limit_work = 4
-limit_idle = 5
+[review.limits]
+work = { types = ["bug", "task"], max = 4 }
+test = { types = ["test"], max = 1 }
+security = { types = ["security"], max = 1 }
 
 [release]
-approval = "auto"  # el release (dev → main) sale solo con el CI en verde; el dueño aprueba cada carta en To deploy
+approval = "auto"  # el release (dev → main) sale solo con el CI en verde cuando QA aprueba toda la tanda
+
+[qa]
+board = "6b12b827bfba2be877e951a5"  # rpg-survival-game · QA (workspace "kanbot QA"): https://trello.com/b/IiFEHBql
 
 [agent]
 venv = ".venv"
