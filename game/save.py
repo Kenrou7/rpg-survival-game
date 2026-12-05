@@ -7,7 +7,8 @@ viejos se migran al cargar (`MIGRATIONS`).
 
 Además del perfil (monedas y tienda) lleva, opcionales, el punto de guardado y
 el progreso del jugador (game/progress.py), el volumen de la música
-(game/audio_settings.py) y el idioma elegido (game/i18n).
+(game/audio_settings.py), el idioma elegido (game/i18n) y lo visto del
+tutorial (game/tutorial.py).
 
 Un guardado corrupto es el único error que se tolera (CLAUDE.md): se loguea y
 se arranca con uno nuevo, sin romper el juego. Si solo el punto de guardado o el
@@ -27,10 +28,11 @@ from game.audio_settings import AudioSettings
 from game.i18n import LANGUAGES
 from game.progress import Checkpoint, RunProgress, bosses_defeated
 from game.skills import recalled_skills
+from game.tutorial import TutorialProgress
 
 log = logging.getLogger(__name__)
 
-SAVE_VERSION = 5
+SAVE_VERSION = 6
 
 
 @dataclass
@@ -41,6 +43,7 @@ class SaveData:
     progress: RunProgress | None = None  # nivel, XP, mejoras y armas del jugador
     audio: AudioSettings = field(default_factory=AudioSettings)
     language: str | None = None  # None = todavía no eligió: el del navegador o sistema
+    tutorial: TutorialProgress = field(default_factory=TutorialProgress)
     version: int = SAVE_VERSION
 
     def clear_run(self) -> None:
@@ -146,12 +149,18 @@ def _migrate_v4(raw: dict[str, Any]) -> dict[str, Any]:
     return {**raw, "version": 5, "language": None}
 
 
+def _migrate_v5(raw: dict[str, Any]) -> dict[str, Any]:
+    """v5 → v6: suma el tutorial, sin ver: también los jugadores de antes lo ven (o lo saltean)."""
+    return {**raw, "version": 6, "tutorial": None}
+
+
 # versión de origen → función que la lleva a la siguiente
 MIGRATIONS: dict[int, Callable[[dict[str, Any]], dict[str, Any]]] = {
     1: _migrate_v1,
     2: _migrate_v2,
     3: _migrate_v3,
     4: _migrate_v4,
+    5: _migrate_v5,
 }
 
 
@@ -198,6 +207,13 @@ def _language(raw: object) -> str | None:
     return None
 
 
+def _tutorial(raw: dict[str, Any]) -> TutorialProgress:
+    seen = raw.get("seen")
+    if not isinstance(seen, list):
+        raise TypeError("seen tiene que ser una lista")
+    return TutorialProgress(**{**raw, "seen": tuple(seen)})
+
+
 def parse(text: str) -> SaveData:
     """Texto JSON → SaveData. Falla con CorruptSave si el perfil no cierra."""
     try:
@@ -218,11 +234,12 @@ def parse(text: str) -> SaveData:
         audio=_optional(raw.get("audio"), lambda d: AudioSettings(**d), "Volumen")
         or AudioSettings(),
         language=_language(raw.get("language")),
+        tutorial=_optional(raw.get("tutorial"), _tutorial, "Tutorial") or TutorialProgress(),
     )
 
 
 def dump(data: SaveData) -> str:
-    cp, pr, audio = data.checkpoint, data.progress, data.audio
+    cp, pr, audio, tut = data.checkpoint, data.progress, data.audio, data.tutorial
     return json.dumps(
         {
             "version": data.version,
@@ -231,6 +248,7 @@ def dump(data: SaveData) -> str:
             "checkpoint": None if cp is None else {"boss_level": cp.boss_level},
             "audio": {"volume": audio.volume, "muted": audio.muted},
             "language": data.language,
+            "tutorial": {"seen": list(tut.seen), "skipped": tut.skipped},
             "progress": None
             if pr is None
             else {

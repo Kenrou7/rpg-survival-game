@@ -21,6 +21,7 @@ class MenuOption(Enum):
     CONTINUE = auto()  # solo si hay progreso guardado
     PLAY = auto()  # "Jugar", o "Partida nueva" si hay progreso (pide confirmación)
     SHOP = auto()
+    TUTORIAL = auto()  # "Repetir tutorial": lo vuelve a mostrar desde el principio
     LANGUAGE = auto()  # pasa al idioma siguiente y lo guarda
 
 

@@ -29,7 +29,7 @@ async def run(max_frames: int | None = None) -> GameState:
         screen = pygame.display.set_mode((config.SCREEN_WIDTH, config.SCREEN_HEIGHT))
         clock = pygame.time.Clock()
         debug = DebugState(allowed=debug_allowed(current_host()))
-        state = GameState(store=default_store(), debug=debug)
+        state = GameState(store=default_store(), debug=debug, tutorial=True)
         state.apply_language(detect_language())
         # El menú es además la pantalla de "clic para empezar" (pygbag la necesita para el foco)
         state.show_menu()

@@ -12,6 +12,7 @@ STRINGS: dict[str, str] = {
     "menu.new_game": "Partida nueva",
     "menu.shop": "Tienda",
     "menu.language": "Idioma: {name}",
+    "menu.tutorial": "Repetir tutorial",
     "menu.start_level": " < nivel {level} >",
     "menu.coins": "Monedas: {coins}",
     "menu.hint": "Clic o Enter para elegir · T: tienda · L: idioma · M: silenciar música",
@@ -76,6 +77,28 @@ STRINGS: dict[str, str] = {
     "welcome.keys_and": "{first} y {last}",
     "welcome.keys": "Usalas con {keys} cuando estén cargadas · las flechas mueven",
     "welcome.hint": "Enter o clic para seguir",
+    # Tutorial (game/tutorial_defs.py): {option} es el nombre del botón de la pausa
+    "tutorial.you": (
+        "Este sos vos. Te movés con las flechas y disparás solo: no hace falta apuntar."
+    ),
+    "tutorial.enemy": (
+        "Este es un enemigo: te hace daño si te toca. Más adelante vas a encontrar "
+        "enemigos que atacan de otras formas."
+    ),
+    "tutorial.gem": "Esto es una gema de experiencia. Aparece cuando matás a un enemigo: agarrala.",
+    "tutorial.xp_bar": "Con cada gema crece tu barra de experiencia.",
+    "tutorial.level": "Cuando se llena, subís de nivel. Acá ves tu nivel.",
+    "tutorial.level_up": "¡Subiste de nivel! Poné pausa con Esc.",
+    "tutorial.open_upgrades": "Entrá en «{option}».",
+    "tutorial.choose_upgrade": "Elegí la mejora que quieras.",
+    "tutorial.coin": (
+        "Esto es una moneda. Con las monedas comprás mejoras permanentes en la tienda."
+    ),
+    "tutorial.coin_pause": "Poné pausa con Esc.",
+    "tutorial.open_shop": "Abrí «{option}».",
+    "tutorial.shop": "Cuando tengas suficientes monedas, vas a poder comprar mejoras acá.",
+    "tutorial.hint": "Enter o Espacio: seguir · S: saltear tutorial",
+    "tutorial.hint_action": "S: saltear tutorial",
     # Mejoras de nivel (game/upgrade_defs.py)
     "upgrade.damage.name": "Poder",
     "upgrade.damage.desc": "+{value:.0%} daño",

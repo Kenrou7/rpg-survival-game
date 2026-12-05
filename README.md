@@ -38,10 +38,11 @@ Una partida guardada de antes de las habilidades, al continuar, muestra una sola
 
 ## Controles
 
-- **Menú:** clic o flechas + Enter (Jugar / Tienda / Idioma), `T` abre la tienda y `L` cambia el idioma (se guarda; la primera vez se toma el del navegador o el del sistema).
+- **Menú:** clic o flechas + Enter (Jugar / Tienda / Repetir tutorial / Idioma), `T` abre la tienda y `L` cambia el idioma (se guarda; la primera vez se toma el del navegador o el del sistema).
 - **Partida:** flechas para moverse; las armas disparan solas. `Q`, `W` y `E` usan las habilidades (cuando terminan de recargar). `Esc` o `P` pausa. Desde la pausa: **Mejoras (N)**, **Tienda**, volumen y volver al menú (guardando las monedas juntadas).
 - **Mejoras pendientes:** subir de nivel, vencer un jefe y la subida de habilidad no cortan la partida: quedan pendientes (el HUD muestra `+N` junto a las monedas) y se eligen desde la pausa, de a una, con clic, `1`/`2`/`3` o flechas + Enter. `Esc` vuelve a la pausa sin perder las que faltan. Se conservan al caer, al reiniciar y al guardar y continuar otro día (van en el progreso guardado).
 - **Caíste:** las monedas se depositan y, después de `RESTART_DELAY` segundos (`game/config.py`), la partida sigue sola desde el último punto de guardado, como **Continuar**. Durante la cuenta, `Esc` va al menú, `R` o Enter sigue ya y `T` abre la tienda.
+- **Tutorial:** la primera vez que pasa cada cosa (empezar, un enemigo cerca, la primera gema, subir de nivel, la primera moneda) aparece un cartel que la señala y frena la partida. Enter o Espacio siguen; los que piden algo ("Poné pausa con Esc") siguen solos al hacerlo. `S` saltea todo el tutorial. Lo visto se guarda en el perfil y **Repetir tutorial** del menú lo vuelve a mostrar desde el principio. Los pasos están en `game/tutorial_defs.py`.
 - **Tienda:** clic, `1`-`4` o flechas + Enter para comprar; `T` o `Esc` vuelve al menú. Abierta desde la pausa, primero deposita las monedas juntadas en la partida, lo comprado se nota ya en la partida actual y al salir se vuelve a la pausa.
 
 ## Requisitos

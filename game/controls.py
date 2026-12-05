@@ -26,6 +26,7 @@ from game.input import (
     SHOP_BUY_KEYS,
     SHOP_KEYS,
     SKILL_KEYS,
+    SKIP_TUTORIAL_KEYS,
     START_LEVEL_KEYS,
     is_restart_key,
 )
@@ -54,7 +55,7 @@ def handle_event(state: GameState, event: pygame.event.Event) -> None:
     if _is_key(event, MUTE_KEYS):
         state.toggle_mute()
         return
-    if _handle_debug(state, event):
+    if _handle_debug(state, event) or _handle_tutorial(state, event):
         return
     _HANDLERS[state.screen](state, event)
 
@@ -79,6 +80,25 @@ def _handle_debug(state: GameState, event: pygame.event.Event) -> bool:
         apply_cheat(state, CHEAT_KEYS[event.key])
         return True
     return False
+
+
+def _handle_tutorial(state: GameState, event: pygame.event.Event) -> bool:
+    """Con un cartel del tutorial: S lo saltea y Enter, Espacio o clic siguen. True si lo usó.
+
+    Los carteles que piden una acción ("Poné pausa con Esc") dejan pasar las teclas
+    a la pantalla de abajo; los demás se quedan con todo: la partida está frenada.
+    """
+    step = state.tutorial_step
+    if step is None:
+        return False
+    if _is_key(event, SKIP_TUTORIAL_KEYS):
+        state.skip_tutorial()
+        return True
+    if step.action is not None:
+        return False
+    if _is_key(event, CONFIRM_KEYS) or (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1):
+        state.advance_tutorial()
+    return True
 
 
 def _navigate(
@@ -221,6 +241,7 @@ _MENU_ACTIONS: dict[MenuOption, Callable[[GameState], None]] = {
     MenuOption.CONTINUE: GameState.continue_run,
     MenuOption.PLAY: GameState.play,
     MenuOption.SHOP: GameState.open_shop,
+    MenuOption.TUTORIAL: GameState.replay_tutorial,
     MenuOption.LANGUAGE: GameState.cycle_language,
 }
 _CONFIRM_ACTIONS: dict[ConfirmOption, Callable[[GameState], None]] = {

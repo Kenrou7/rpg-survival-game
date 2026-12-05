@@ -55,6 +55,10 @@ SKILL_KEYS = {pygame.K_q: 0, pygame.K_w: 1, pygame.K_e: 2, pygame.K_r: 3}
 PAUSE_KEYS = (pygame.K_ESCAPE, pygame.K_p)
 MENU_KEYS = (pygame.K_ESCAPE,)
 
+# Tutorial: saltearlo entero (no Esc: el tutorial pide poner pausa con Esc).
+# Enter o Espacio (CONFIRM_KEYS) pasan al cartel siguiente.
+SKIP_TUTORIAL_KEYS = (pygame.K_s,)
+
 # Silenciar la música: en cualquier pantalla
 MUTE_KEYS = (pygame.K_m,)
 LANGUAGE_KEYS = (pygame.K_l,)  # en el menú de inicio: idioma siguiente
@@ -103,4 +107,9 @@ require(
     set(CHEAT_KEYS.values()) == set(Cheat),
     "modo debug",
     "cada truco necesita su tecla en CHEAT_KEYS",
+)
+require(
+    not set(SKIP_TUTORIAL_KEYS) & {*SKILL_KEYS, *PAUSE_KEYS, *CONFIRM_KEYS, *MUTE_KEYS},
+    "tutorial",
+    "la tecla de saltear no puede ser de habilidad, pausa, confirmar ni silenciar",
 )

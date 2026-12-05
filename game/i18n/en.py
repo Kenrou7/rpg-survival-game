@@ -12,6 +12,7 @@ STRINGS: dict[str, str] = {
     "menu.new_game": "New game",
     "menu.shop": "Shop",
     "menu.language": "Language: {name}",
+    "menu.tutorial": "Replay tutorial",
     "menu.start_level": " < stage {level} >",
     "menu.coins": "Coins: {coins}",
     "menu.hint": "Click or Enter to choose · T: shop · L: language · M: mute music",
@@ -76,6 +77,26 @@ STRINGS: dict[str, str] = {
     "welcome.keys_and": "{first} and {last}",
     "welcome.keys": "Use them with {keys} once charged · arrows move",
     "welcome.hint": "Enter or click to continue",
+    # Tutorial (game/tutorial_defs.py): {option} is the name of the pause menu button
+    "tutorial.you": (
+        "This is you. Move with the arrow keys; you shoot on your own, no aiming needed."
+    ),
+    "tutorial.enemy": (
+        "This is an enemy: it hurts you if it touches you. Later you will meet enemies "
+        "that attack in other ways."
+    ),
+    "tutorial.gem": "This is an experience gem. It drops when you kill an enemy: pick it up.",
+    "tutorial.xp_bar": "Every gem fills your experience bar.",
+    "tutorial.level": "When it is full, you level up. Your level is shown here.",
+    "tutorial.level_up": "You leveled up! Pause with Esc.",
+    "tutorial.open_upgrades": "Open “{option}”.",
+    "tutorial.choose_upgrade": "Pick the upgrade you want.",
+    "tutorial.coin": "This is a coin. Coins buy permanent upgrades in the shop.",
+    "tutorial.coin_pause": "Pause with Esc.",
+    "tutorial.open_shop": "Open “{option}”.",
+    "tutorial.shop": "When you have enough coins, you can buy upgrades here.",
+    "tutorial.hint": "Enter or Space: next · S: skip tutorial",
+    "tutorial.hint_action": "S: skip tutorial",
     # Level-up upgrades (game/upgrade_defs.py)
     "upgrade.damage.name": "Might",
     "upgrade.damage.desc": "+{value:.0%} damage",

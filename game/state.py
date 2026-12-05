@@ -4,7 +4,8 @@ Cada sistema vive en su módulo: combate (combat.py), botín (loot.py),
 recogibles (pickups.py), mejoras (level_up.py), nivel de juego
 (game_level.py, level_break.py), horda y jefe (horde.py, boss_fight.py), tienda permanente
 (shop.py, guardada con save.py), punto de guardado y progreso (progress.py),
-habilidades (skills.py, skill_effects.py, skill_reward.py) y menús (menu.py).
+habilidades (skills.py, skill_effects.py, skill_reward.py), menús (menu.py) y
+tutorial (tutorial.py).
 Acá solo se guarda el estado de la partida y se llama a cada uno.
 """
 
@@ -42,6 +43,8 @@ from game.skill_effects import SkillContext, SkillField
 from game.skill_reward import SkillReward
 from game.skills import starting_slots
 from game.spawner import Spawner, spawn_position
+from game.tutorial import Tutorial, any_near
+from game.tutorial_defs import ENEMY_NEAR_DISTANCE, Action, Trigger, TutorialStep
 from game.wave_defs import LEVEL_BREAK
 from game.weapons import Projectile, Weapon, create_weapon
 from game.xp import Experience, Gem, log_level_up
@@ -53,11 +56,13 @@ class GameState:
         seed: int | None = None,
         store: SaveStore | None = None,
         debug: DebugState | None = None,
+        tutorial: bool = False,
     ):
         """Arranca jugando (tests); el juego llama a `show_menu()` al abrir.
 
         Sin `store`, el guardado vive solo en memoria (tests). Sin `debug`, el modo
-        debug no se puede prender.
+        debug no se puede prender. Sin `tutorial`, sus carteles no aparecen (así los
+        tests de otros sistemas no quedan frenados en el primero).
         """
         self.running = True
         self.debug = debug if debug is not None else DebugState()
@@ -67,6 +72,7 @@ class GameState:
         self.camera = Camera(config.SCREEN_WIDTH, config.SCREEN_HEIGHT, self.map_w, self.map_h)
         self.store = store if store is not None else SaveStore(MemoryStorage())
         self.profile = self.store.load()  # monedas y mejoras permanentes entre partidas
+        self.tutorial = Tutorial(self.profile.tutorial, enabled=tutorial)
         self.shop = Selection(list(SHOP_DEFS))
         self.main_menu = Selection(self._menu_options())
         self.confirm_menu = Selection(list(ConfirmOption))
@@ -112,12 +118,14 @@ class GameState:
         self.experience.on_level_up.append(log_level_up)
         self.experience.on_level_up.append(self.upgrades.queue)
         self.experience.on_level_up.append(self.skill_reward.on_player_level)
+        self.experience.on_level_up.append(lambda _: self.tutorial.notify(Trigger.LEVEL_UP))
         self.checkpoint_notice = 0.0  # s que queda el aviso "Punto de guardado"
         self.hurt = HurtFeedback()  # viñeta roja y golpe sonoro al recibir daño
         self.game_level = GameLevel(game_level)
         self.horde = Horde(self.rng, self.game_level.wave.spawn_interval)
         self.level_break = LevelBreak(LEVEL_BREAK)
         self.camera.follow(self.player.x, self.player.y)
+        self.tutorial.notify(Trigger.START)
 
     def set_obstacles(self, obstacles: ObstacleMap) -> None:
         """Cambia los obstáculos de la partida (tests: mapa vacío o armado a mano)."""
@@ -161,6 +169,10 @@ class GameState:
         self._update_combat(dt)
         self._update_enemy_attacks(dt)
         self._update_pickups(dt)
+        if self.tutorial.waits_for(Trigger.ENEMY_NEAR) and any_near(
+            p, self.enemies, ENEMY_NEAR_DISTANCE
+        ):
+            self.tutorial.notify(Trigger.ENEMY_NEAR)
         hitter = contact_damage(self.enemies, p)
         if hitter is not None:
             drain(hitter)
@@ -274,7 +286,7 @@ class GameState:
         self.restart(self.debug.play_level)
 
     def _menu_options(self) -> list[MenuOption]:
-        options = [MenuOption.PLAY, MenuOption.SHOP, MenuOption.LANGUAGE]
+        options = [MenuOption.PLAY, MenuOption.SHOP, MenuOption.TUTORIAL, MenuOption.LANGUAGE]
         return [MenuOption.CONTINUE, *options] if self.has_progress else options
 
     # --- Enemigos (game/horde.py) ----------------------------------------------
@@ -377,6 +389,7 @@ class GameState:
             self.screen = Screen.SHOP
             self.shop_in_run = True
             self.shop.reset()
+            self._tutorial_action(Action.OPEN_SHOP)
 
     def close_shop(self) -> None:
         """Salir de la tienda: a la pausa si se abrió en partida, si no al menú."""
@@ -391,6 +404,8 @@ class GameState:
         if self.screen is Screen.PLAYING and not self.choosing and not self.welcoming:
             self.paused = not self.paused
             self.pause_menu.reset()
+            if self.paused:
+                self._tutorial_action(Action.PAUSE)
 
     # --- Música (volumen y silencio, guardados en el perfil) ---------------------
 
@@ -429,6 +444,7 @@ class GameState:
             and not self.paused
             and not self.choosing
             and not self.welcoming
+            and self.tutorial_step is None
         )
 
     @property
@@ -447,6 +463,8 @@ class GameState:
         self.picking = True
         self._next_offer()
         self.picking = self.choosing
+        if self.picking:
+            self._tutorial_action(Action.OPEN_UPGRADES)
 
     def close_pending(self) -> None:
         """Vuelve a la pausa; lo que falta elegir queda pendiente (y la oferta, sorteada)."""
@@ -465,9 +483,49 @@ class GameState:
             self.skill_reward.choose(index)
         else:
             self.run_coins += self.upgrades.choose(index, self.player)
+        self._tutorial_action(Action.CHOOSE_UPGRADE)
         if self.picking:  # sigue con la próxima pendiente; sin ninguna, vuelve a la pausa
             self._next_offer()
             self.picking = self.choosing
+
+    # --- Tutorial (game/tutorial.py) -------------------------------------------
+
+    @property
+    def tutorial_step(self) -> TutorialStep | None:
+        """El cartel en pantalla: en la partida (sin la bienvenida) o en la tienda de la pausa."""
+        step = self.tutorial.current
+        if step is None:
+            return None
+        playing = self.screen is Screen.PLAYING and not self.welcoming
+        return step if playing or (self.screen is Screen.SHOP and self.shop_in_run) else None
+
+    def advance_tutorial(self) -> None:
+        """Enter o Espacio: el cartel siguiente (los que piden una acción esperan)."""
+        if self.tutorial_step is not None and self.tutorial.advance():
+            self._save_tutorial()
+
+    def skip_tutorial(self) -> None:
+        """Tecla de saltear: termina todo el tutorial y queda guardado."""
+        if self.tutorial_step is not None:
+            self.tutorial.skip()
+            self._save_tutorial()
+
+    def replay_tutorial(self) -> None:
+        """Menú → "Repetir tutorial": desde el principio, sin tocar el progreso de la partida."""
+        self.tutorial.reset()
+        self._save_tutorial()
+        if self.has_progress:
+            self.continue_run()
+        else:
+            self.restart(self.debug.play_level)
+
+    def _tutorial_action(self, action: Action) -> None:
+        if self.tutorial.perform(action):
+            self._save_tutorial()
+
+    def _save_tutorial(self) -> None:
+        self.profile.tutorial = self.tutorial.progress
+        self.store.save(self.profile)
 
     # --- Habilidades (game/skills.py) ------------------------------------------
 
@@ -518,6 +576,10 @@ class GameState:
         self.obstacles.settle(coins)
         self.gems.extend(gems)
         self.coins.extend(coins)
+        if gems:
+            self.tutorial.notify(Trigger.GEM_DROPPED)
+        if coins:
+            self.tutorial.notify(Trigger.COIN_DROPPED)
 
     def _update_enemy_attacks(self, dt: float) -> None:
         self.enemy_projectiles = update_enemy_projectiles(
@@ -539,6 +601,7 @@ class GameState:
             radius, speed = float("inf"), self.level_break.spec.magnet_speed
         self.gems, xp = collect_pickups(self.gems, config.MAX_GEMS, self.player, radius, speed, dt)
         if xp:
+            self.tutorial.notify(Trigger.GEM_COLLECTED)
             self.experience.add(xp)
         self.coins, got = collect_pickups(
             self.coins, config.MAX_COINS, self.player, radius, speed, dt

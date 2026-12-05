@@ -36,6 +36,7 @@ def menu_labels(state: GameState) -> dict[MenuOption, str]:
         ),
         MenuOption.PLAY: _play_label(state),
         MenuOption.SHOP: t("menu.shop"),
+        MenuOption.TUTORIAL: t("menu.tutorial"),
         MenuOption.LANGUAGE: t("menu.language", name=t("language.name")),
     }
 

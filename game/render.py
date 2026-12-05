@@ -36,6 +36,7 @@ from game.render_menus import (
 )
 from game.render_shop import draw_shop
 from game.render_skills import SkillFxRenderer, draw_skill_hud, draw_welcome
+from game.render_tutorial import draw_tutorial
 from game.scene import light_layout, visible_tiles
 from game.skill_reward import OfferKind
 from game.sprites import Sprite, SpriteBank
@@ -109,6 +110,9 @@ class Renderer:
 
     def draw(self, screen: pygame.Surface, state: GameState) -> None:
         self._draw_screen(screen, state)
+        step = state.tutorial_step
+        if step is not None:  # arriba de todo: la pausa, la elección y la tienda
+            draw_tutorial(screen, state, step, (self.mid_font, self.font))
         if state.debug.active:
             draw_debug(screen, state.debug, self.font)
 
