@@ -1,5 +1,6 @@
 """Dibujado de menú de inicio, pausa y Game over. No modifica el estado."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import pygame
@@ -11,7 +12,7 @@ from game.menu import ConfirmOption, MenuOption, PauseOption, Selection
 from game.numbers import compact
 from game.render_hud import format_time
 from game.state import GameState
-from game.ui import menu_button_rects
+from game.ui import main_menu_rects, menu_button_rects
 
 BUTTON_PADDING = 20  # px libres a los costados del texto de un botón
 CONFIRM_LABELS = {ConfirmOption.CANCEL: "confirm.cancel", ConfirmOption.CONFIRM: "confirm.confirm"}
@@ -35,6 +36,7 @@ def menu_labels(state: GameState) -> dict[MenuOption, str]:
         ),
         MenuOption.PLAY: _play_label(state),
         MenuOption.SHOP: t("menu.shop"),
+        MenuOption.STORY: t("menu.story"),
         MenuOption.LANGUAGE: t("menu.language", name=t("language.name")),
     }
 
@@ -88,7 +90,11 @@ def draw_panel(
 
 
 def _draw_buttons(
-    screen: pygame.Surface, menu: Selection, labels: dict, fonts: Fonts
+    screen: pygame.Surface,
+    menu: Selection,
+    labels: dict,
+    fonts: Fonts,
+    layout: Callable[[int, int, int], list[pygame.Rect]] = menu_button_rects,
 ) -> pygame.Rect:
     """Dibuja los botones del menú y devuelve el rectángulo que los contiene.
 
@@ -96,7 +102,7 @@ def _draw_buttons(
     va con la fuente chica.
     """
     w, h = screen.get_size()
-    rects = menu_button_rects(w, h, len(menu.items))
+    rects = layout(w, h, len(menu.items))
     for i, (option, rect) in enumerate(zip(menu.items, rects, strict=True)):
         draw_panel(screen, rect, i == menu.selected)
         label = _text(fonts.mid, labels[option])
@@ -111,9 +117,10 @@ def draw_main_menu(
 ) -> None:
     """Menú de inicio: el sereno, el título, las monedas y los botones."""
     cx = screen.get_width() // 2
-    buttons = _draw_buttons(screen, state.main_menu, menu_labels(state), fonts)
+    labels = menu_labels(state)
+    buttons = _draw_buttons(screen, state.main_menu, labels, fonts, main_menu_rects)
     title = fonts.big.render(t("game.title"), True, pal.ACCENT)
-    title_y = buttons.top - 135
+    title_y = buttons.top - 120
     _blit_center(screen, title, (cx, title_y))
     _blit_center(screen, hero, (cx, title_y - title.get_height() // 2 - hero.get_height() // 2))
     subtitle = fonts.small.render(t("game.subtitle"), True, pal.TEXT_DIM)

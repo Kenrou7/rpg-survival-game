@@ -76,9 +76,11 @@ def test_upgrade_past_max_level_is_still_offered_with_reduced_value():
 
 def test_card_shows_extra_level_and_reduced_value():
     d = UPGRADE_DEFS["damage"]
-    assert card_text("damage", {}) == CardText("Poder", "+20% daño", f"Nivel 1 de {d.max_level}")
+    assert card_text("damage", {}) == CardText(
+        "Llama viva", "+20% daño", f"Nivel 1 de {d.max_level}"
+    )
     extra = card_text("damage", {"damage": d.max_level})
-    assert extra.title == f"Poder +{d.max_level + 1}"
+    assert extra.title == f"Llama viva +{d.max_level + 1}"
     assert extra.description == "+10% daño"
 
 

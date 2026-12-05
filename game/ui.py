@@ -30,6 +30,14 @@ def shop_row_rects(screen_w: int, screen_h: int, n: int) -> list[pygame.Rect]:
 
 
 def menu_button_rects(screen_w: int, screen_h: int, n: int) -> list[pygame.Rect]:
-    """Botones del menú de inicio y de la pausa."""
+    """Botones de la pausa y de "¿Partida nueva?", centrados."""
     row = (config.MENU_BUTTON_W, config.MENU_BUTTON_H, config.MENU_BUTTON_GAP)
     return _column_rects(screen_w, screen_h, n, row)
+
+
+def main_menu_rects(screen_w: int, screen_h: int, n: int) -> list[pygame.Rect]:
+    """Botones del menú de inicio: anclados abajo, así el sereno y el título siempre entran."""
+    w, h, gap = config.MENU_BUTTON_W, config.MENU_BUTTON_H, config.MENU_BUTTON_GAP
+    left = (screen_w - w) // 2
+    top = screen_h - config.MAIN_MENU_BOTTOM_MARGIN - n * h - (n - 1) * gap
+    return [pygame.Rect(left, top + i * (h + gap), w, h) for i in range(n)]

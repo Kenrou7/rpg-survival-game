@@ -31,7 +31,7 @@ from game.input import (
 )
 from game.menu import ConfirmOption, MenuOption, PauseOption, Screen
 from game.state import GameState
-from game.ui import menu_button_rects, shop_row_rects, upgrade_card_rects
+from game.ui import main_menu_rects, menu_button_rects, shop_row_rects, upgrade_card_rects
 
 MOUSE_EVENTS = (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN)
 
@@ -126,9 +126,15 @@ def _handle_main_menu(state: GameState, event: pygame.event.Event) -> None:
     _navigate(
         event,
         menu,
-        _button_rects(len(menu.items)),
+        main_menu_rects(config.SCREEN_WIDTH, config.SCREEN_HEIGHT, len(menu.items)),
         lambda i: _MENU_ACTIONS[menu.items[i]](state),
     )
+
+
+def _handle_intro(state: GameState, event: pygame.event.Event) -> None:
+    """Cualquier tecla o clic saltea la intro."""
+    if event.type in (pygame.KEYDOWN, pygame.MOUSEBUTTONDOWN):
+        state.skip_intro()
 
 
 def _handle_game_over(state: GameState, event: pygame.event.Event) -> None:
@@ -217,6 +223,7 @@ _MENU_ACTIONS: dict[MenuOption, Callable[[GameState], None]] = {
     MenuOption.CONTINUE: GameState.continue_run,
     MenuOption.PLAY: GameState.play,
     MenuOption.SHOP: GameState.open_shop,
+    MenuOption.STORY: GameState.show_intro,
     MenuOption.LANGUAGE: GameState.cycle_language,
 }
 _CONFIRM_ACTIONS: dict[ConfirmOption, Callable[[GameState], None]] = {
@@ -235,4 +242,5 @@ _HANDLERS: dict[Screen, Callable[[GameState, pygame.event.Event], None]] = {
     Screen.GAME_OVER: _handle_game_over,
     Screen.SHOP: _handle_shop,
     Screen.CONFIRM_NEW: _handle_confirm_new,
+    Screen.INTRO: _handle_intro,
 }

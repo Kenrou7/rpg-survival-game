@@ -25,8 +25,9 @@ async def run(max_frames: int | None = None) -> GameState:
         debug = DebugState(allowed=debug_allowed(current_host()))
         state = GameState(store=default_store(), debug=debug)
         state.apply_language(detect_language())
-        # El menú es además la pantalla de "clic para empezar" (pygbag la necesita para el foco)
-        state.show_menu()
+        # La intro (solo la primera vez) y el menú son además la pantalla de "clic para
+        # empezar" (pygbag la necesita para el foco)
+        state.show_title()
         renderer = Renderer()
         music = create_director()
         caption = ""

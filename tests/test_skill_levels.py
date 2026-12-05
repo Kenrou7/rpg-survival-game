@@ -415,7 +415,7 @@ def test_v2_save_migrates_all_the_way_with_skills():
     del v2["audio"]
     data = parse(json.dumps(v2))
     assert data.progress is not None and len(data.progress.skills) == 2
-    assert json.loads(dump(data))["version"] == SAVE_VERSION == 5
+    assert json.loads(dump(data))["version"] == SAVE_VERSION == 6
 
 
 def welcomed_state(store: SaveStore) -> GameState:

@@ -11,9 +11,9 @@ from game.controls import handle_event
 from game.game_level import GameLevel
 from game.menu import MenuOption, PauseOption, Screen, Selection
 from game.render_hud import hud_texts
-from game.save import MemoryStorage, SaveStore
+from game.save import MemoryStorage, SaveData, SaveStore, dump
 from game.state import GameState
-from game.ui import menu_button_rects
+from game.ui import main_menu_rects, menu_button_rects
 
 DT = 1 / 60
 
@@ -26,7 +26,12 @@ def click(pos: tuple[int, int]) -> pygame.event.Event:
     return pygame.event.Event(pygame.MOUSEBUTTONDOWN, pos=pos, button=1)
 
 
-def button_center(index: int, n: int = 3) -> tuple[int, int]:  # Jugar, Tienda, Idioma
+def button_center(index: int, n: int = 4) -> tuple[int, int]:  # Jugar, Tienda, Historia, Idioma
+    return main_menu_rects(config.SCREEN_WIDTH, config.SCREEN_HEIGHT, n)[index].center
+
+
+def pause_button_center(index: int) -> tuple[int, int]:
+    n = len(PauseOption)
     return menu_button_rects(config.SCREEN_WIDTH, config.SCREEN_HEIGHT, n)[index].center
 
 
@@ -45,9 +50,12 @@ def die(s: GameState) -> None:
 # --- Menú de inicio ------------------------------------------------------------
 
 
-def test_game_opens_in_menu_and_world_does_not_advance():
+@pytest.mark.parametrize(("intro_seen", "screen"), [(True, Screen.MENU), (False, Screen.INTRO)])
+def test_game_opens_in_intro_or_menu_and_world_does_not_advance(monkeypatch, intro_seen, screen):
+    storage = MemoryStorage(dump(SaveData(intro_seen=intro_seen)))
+    monkeypatch.setattr("game.app.default_store", lambda: SaveStore(storage))
     state = asyncio.run(run(max_frames=30))
-    assert state.screen is Screen.MENU
+    assert state.screen is screen
     assert state.elapsed == 0
     assert state.enemies == []
 
@@ -131,7 +139,7 @@ def test_pause_ignored_while_choosing_upgrade():
 def test_pause_menu_resume_by_click():
     s = GameState(seed=0)
     handle_event(s, key(pygame.K_p))
-    handle_event(s, click(button_center(0, n=len(PauseOption))))
+    handle_event(s, click(pause_button_center(0)))
     assert not s.paused and s.screen is Screen.PLAYING
 
 

@@ -15,12 +15,14 @@ class Screen(Enum):
     GAME_OVER = auto()
     SHOP = auto()
     CONFIRM_NEW = auto()  # "¿Partida nueva?" cuando hay progreso guardado
+    INTRO = auto()  # la historia (game/intro.py): sola la primera vez o desde el menú
 
 
 class MenuOption(Enum):
     CONTINUE = auto()  # solo si hay progreso guardado
     PLAY = auto()  # "Jugar", o "Partida nueva" si hay progreso (pide confirmación)
     SHOP = auto()
+    STORY = auto()  # vuelve a mostrar la intro
     LANGUAGE = auto()  # pasa al idioma siguiente y lo guarda
 
 

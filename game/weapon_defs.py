@@ -37,7 +37,7 @@ class WeaponDef:
 WEAPON_DEFS: dict[str, WeaponDef] = {
     "magic_bolt": WeaponDef(
         kind="projectile",
-        name="Proyectil mágico",
+        name="Chispa del alba",
         damage=10,
         cooldown=0.8,
         projectile_speed=520.0,

@@ -3,7 +3,7 @@
 STRINGS: dict[str, str] = {
     # Game
     "game.title": "The Last Watchman",
-    "game.subtitle": "One necropolis, one lantern, and a night that never ends",
+    "game.subtitle": "The necropolis stole the dawn. One lantern remains",
     "game.controls": "Arrows: move · Q, W, E: skills · Esc or P: pause",
     "language.name": "English",
     # Main menu
@@ -11,6 +11,24 @@ STRINGS: dict[str, str] = {
     "menu.play": "Play",
     "menu.new_game": "New game",
     "menu.shop": "Shop",
+    "menu.story": "Story",
+    # Intro (game/intro.py, canon in docs/historia.md): "\n" breaks the line
+    "intro.1": (
+        "The late nineteenth century. In the town beside the graveyard, the watchman "
+        "lights the lamps, calls the hours and guards the sleep of the living."
+    ),
+    "intro.2": (
+        "One night, morning never came.\nThe necropolis stole the dawn, and its heart keeps it."
+    ),
+    "intro.3": "The mist put out the lamps.\nThe dead rose.",
+    "intro.4": (
+        "The last ember of dawn fell into his lantern.\n"
+        "When the watchman calls an hour, the flame awakens it."
+    ),
+    "intro.5": (
+        "The watchmen before him wrote in the watch book. None came back.\nHe is the last."
+    ),
+    "intro.hint": "Press any key or click to skip",
     "menu.language": "Language: {name}",
     "menu.start_level": " < stage {level} >",
     "menu.coins": "Coins: {coins}",
@@ -57,13 +75,13 @@ STRINGS: dict[str, str] = {
     "skill.level_short": "Lv {level}",
     "skill.card.level": "Lv {level} to {next} · +{gain} % damage",
     "skill.coil.name": "Shock Coil",
-    "skill.coil.desc": "Chain lightning that stuns",
+    "skill.coil.desc": "The flame runs down the copper: chain lightning that stuns",
     "skill.coil.level": "jumps to {targets:.0f} more enemy",
     "skill.mortar.name": "Oil Mortar",
-    "skill.mortar.desc": "Lobs a flask into the crowd: it bursts and leaves fire",
+    "skill.mortar.desc": "Noon in a flask: it bursts in the crowd and leaves fire",
     "skill.mortar.level": "+{blast_radius:.0f} px blast, +{fire_radius:.0f} fire",
     "skill.bell.name": "Watchman's Bell",
-    "skill.bell.desc": "A shockwave that shoves back whoever surrounds you",
+    "skill.bell.desc": "The toll makes the dead tremble and shoves them back",
     "skill.bell.level": "+{knockback:.0f} push, +{radius:.0f} px wave",
     "welcome.title": "The watchman remembers his battles",
     "welcome.no_bosses": "No bosses beaten yet: you start with one skill",
@@ -73,24 +91,24 @@ STRINGS: dict[str, str] = {
     "welcome.keys": "Use them with {keys} once charged · arrows move",
     "welcome.hint": "Enter or click to continue",
     # Level-up upgrades (game/upgrade_defs.py)
-    "upgrade.damage.name": "Might",
+    "upgrade.damage.name": "Living Flame",
     "upgrade.damage.desc": "+{value:.0%} damage",
-    "upgrade.fire_rate.name": "Rapid Fire",
+    "upgrade.fire_rate.name": "Quick Embers",
     "upgrade.fire_rate.desc": "+{value:.0%} fire rate",
-    "upgrade.move_speed.name": "Boots",
+    "upgrade.move_speed.name": "Watchman's Stride",
     "upgrade.move_speed.desc": "+{value:.0%} move speed",
-    "upgrade.max_hp.name": "Vitality",
+    "upgrade.max_hp.name": "Endurance",
     "upgrade.max_hp.desc": "+{value:.0f} max HP (and heals {value:.0f})",
-    "upgrade.pickup.name": "Magnet",
+    "upgrade.pickup.name": "Soul Lantern",
     "upgrade.pickup.desc": "+{value:.0%} pickup radius",
-    "upgrade.projectiles.name": "Multishot",
-    "upgrade.projectiles.desc": "+{value:.0f} projectile per shot",
-    "upgrade.regen.name": "Regeneration",
+    "upgrade.projectiles.name": "Twin Sparks",
+    "upgrade.projectiles.desc": "+{value:.0f} spark per shot",
+    "upgrade.regen.name": "Lantern Warmth",
     "upgrade.regen.desc": "Heals {value:.2g} HP per second",
-    "upgrade.armor.name": "Armor",
+    "upgrade.armor.name": "Wool Greatcoat",
     "upgrade.armor.desc": "-{value:.0%} damage taken",
-    "upgrade.pierce.name": "Piercing",
-    "upgrade.pierce.desc": "Projectiles pierce +{value:.0f} enemy",
+    "upgrade.pierce.name": "Piercing Ember",
+    "upgrade.pierce.desc": "Sparks pierce +{value:.0f} enemy",
     "filler.rest.name": "Breather",
     "filler.rest.desc": "Heals {heal} HP",
     "filler.purse.name": "Coin Purse",
@@ -100,13 +118,13 @@ STRINGS: dict[str, str] = {
     "shop.hint": "1-4 or Enter to buy · arrows to choose · T or Esc: menu",
     "shop.level": "Level {level}",
     "shop.cost": "Cost: {cost}",
-    "shop.max_hp.name": "Health",
+    "shop.max_hp.name": "Steady Heart",
     "shop.max_hp.desc": "+{value:.0f} max HP",
-    "shop.damage.name": "Strength",
+    "shop.damage.name": "Fresh Wick",
     "shop.damage.desc": "+{value:.0%} damage",
-    "shop.move_speed.name": "Agility",
+    "shop.move_speed.name": "Patrol Boots",
     "shop.move_speed.desc": "+{value:.0%} move speed",
-    "shop.pickup.name": "Magnetism",
+    "shop.pickup.name": "Polished Glass",
     "shop.pickup.desc": "+{value:.0%} pickup radius",
     # Bosses (game/boss_defs.py): name = title + place
     "boss.intro": "Stage {level} · {tier}: {name}",

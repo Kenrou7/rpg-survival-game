@@ -80,8 +80,10 @@ SHOP_ROW_GAP = 12
 
 # Menú de inicio y pausa
 MENU_BUTTON_W = 460  # entra "Continuar (nivel de juego N · jugador N)"
-MENU_BUTTON_H = 60
-MENU_BUTTON_GAP = 18
+MENU_BUTTON_H = 52
+MENU_BUTTON_GAP = 14
+# El menú de inicio se apila desde abajo: arriba quedan el sereno y el título
+MAIN_MENU_BOTTOM_MARGIN = 135  # px del último botón al borde (entran las ayudas)
 
 # Modo debug (game/debug.py): F1 lo prende fuera de producción
 DEBUG_PRODUCTION_HOSTS = ("rpg-survival-game.pages.dev",)

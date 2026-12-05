@@ -4,7 +4,8 @@ Cada sistema vive en su módulo: combate (combat.py), botín (loot.py),
 recogibles (pickups.py), mejoras (level_up.py), nivel de juego
 (game_level.py, level_break.py), horda y jefe (horde.py, boss_fight.py), tienda permanente
 (shop.py, guardada con save.py), punto de guardado y progreso (progress.py),
-habilidades (skills.py, skill_effects.py, skill_reward.py) y menús (menu.py).
+habilidades (skills.py, skill_effects.py, skill_reward.py), intro (intro.py) y
+menús (menu.py).
 Acá solo se guarda el estado de la partida y se llama a cada uno.
 """
 
@@ -23,6 +24,7 @@ from game.enemy_attacks import update_enemy_projectiles
 from game.enemy_movement import MoveContext
 from game.game_level import GameLevel
 from game.horde import Horde
+from game.intro import Intro
 from game.level_break import LevelBreak
 from game.level_up import LevelUpChoices
 from game.loot import Coin
@@ -71,6 +73,7 @@ class GameState:
         self.confirm_menu = Selection(list(ConfirmOption))
         self.pause_menu = Selection(list(PauseOption))
         self.bosses_defeated = 0  # en toda la sesión: la música lo usa para la victoria
+        self.intro = Intro()
         self.restart()
 
     def restart(self, game_level: int = 1) -> None:
@@ -125,6 +128,8 @@ class GameState:
         # El tope va antes de la velocidad del modo debug: así x4 es x4 de verdad.
         dt = min(dt, config.MAX_DT) * self.debug.time_scale
         self.frames += 1
+        if self.screen is Screen.INTRO:
+            self._update_intro(dt)
         if not self.in_play:
             return
         self.elapsed += dt
@@ -251,7 +256,7 @@ class GameState:
         self.restart(self.debug.play_level)
 
     def _menu_options(self) -> list[MenuOption]:
-        options = [MenuOption.PLAY, MenuOption.SHOP, MenuOption.LANGUAGE]
+        options = [MenuOption.PLAY, MenuOption.SHOP, MenuOption.STORY, MenuOption.LANGUAGE]
         return [MenuOption.CONTINUE, *options] if self.has_progress else options
 
     # --- Enemigos (game/horde.py) ----------------------------------------------
@@ -329,6 +334,31 @@ class GameState:
     def show_menu(self) -> None:
         self.screen = Screen.MENU
         self.main_menu = Selection(self._menu_options())
+
+    def show_title(self) -> None:
+        """Al abrir el juego: la intro si nunca se vio; si no, el menú."""
+        if self.profile.intro_seen:
+            self.show_menu()
+        else:
+            self.show_intro()
+
+    def show_intro(self) -> None:
+        self.screen = Screen.INTRO
+        self.intro = Intro()
+
+    def skip_intro(self) -> None:
+        """Cualquier tecla o clic: corta la intro y pasa al menú."""
+        self.intro.skip()
+        self._update_intro(0.0)
+
+    def _update_intro(self, dt: float) -> None:
+        self.intro.tick(dt)
+        if not self.intro.finished:
+            return
+        if not self.profile.intro_seen:
+            self.profile.intro_seen = True
+            self.store.save(self.profile)
+        self.show_menu()
 
     def open_shop(self) -> None:
         self.screen = Screen.SHOP

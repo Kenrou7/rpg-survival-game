@@ -93,11 +93,11 @@ def test_english_texts():
     i18n.set_language("en")
     s = GameState(seed=0)
     assert t("game.title") == "The Last Watchman"
-    assert card_text("damage", {}) == CardText("Might", "+20% damage", "Level 1 of 5")
+    assert card_text("damage", {}) == CardText("Living Flame", "+20% damage", "Level 1 of 5")
     assert hud_texts(s)["level"] == "Player level 1"
     assert summary_lines(s)[0] == "Time survived: 00:00"
     assert pause_labels(s)[next(iter(pause_labels(s)))] == "Resume"
-    assert shop_row_lines(s, "damage") == ("Strength · +10% damage", "Level 0   Cost: 15")
+    assert shop_row_lines(s, "damage") == ("Fresh Wick · +10% damage", "Level 0   Cost: 15")
 
 
 def test_boss_names_are_adapted_and_the_boss_is_the_same():
