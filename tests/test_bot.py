@@ -51,6 +51,12 @@ def test_danger_push_points_away_and_ignores_far_enemies() -> None:
     assert py == 0
 
 
+def test_danger_push_with_enemy_on_top_pushes_sideways_almost_full_strength() -> None:
+    px, py = danger_push(100, 100, [(100, 100)], radius=200)
+    assert px == pytest.approx(1.0, abs=0.01)
+    assert py == 0
+
+
 def test_danger_push_weights_closer_enemies_more() -> None:
     near = danger_push(0, 0, [(10, 0)], radius=100)
     far = danger_push(0, 0, [(90, 0)], radius=100)
